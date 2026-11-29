@@ -33,6 +33,19 @@
         "icon": "book-open"
       },
       {
+        "tab": "Conector para Claude",
+        "icon": "robot",
+        "groups": [
+          {
+            "group": "Conector para Claude",
+            "pages": [
+              "conector-claude",
+              "claude-connector"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "Referencia API",
         "groups": [
           {
@@ -121,6 +134,10 @@
         "href": "/quickstart"
       },
       {
+        "label": "Conector para Claude",
+        "href": "/conector-claude"
+      },
+      {
         "label": "Referencia API",
         "href": "/api-reference/introduction"
       }
@@ -146,7 +163,7 @@
       "github": "https://github.com/amoran961/lumos-docs"
     }
   },
-  "description": "Guías y referencia de la API pública de Lumos CRM.",
+  "description": "Guías y referencia de la API pública de Lumos CRM, y conector de Lumos para Claude.",
   "fonts": {
     "family": "Plus Jakarta Sans"
   },

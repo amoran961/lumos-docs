@@ -1,0 +1,138 @@
+---
+title: "Claude connector"
+description: "Connect Lumos to Claude to query and update your CRM in conversation."
+icon: "robot"
+---
+
+<Note>
+**Versión en español:** [Conector para Claude](/conector-claude).
+</Note>
+
+With the Lumos connector, Claude can look up your accounts, contacts, opportunities, tasks, activities, approvals and goals, and create or update records when you ask it to. It works in claude.ai, Claude Desktop and the mobile app.
+
+Claude works as your Lumos user: it only sees what you can see in Lumos and can only make the changes your role allows.
+
+The Lumos interface is in Spanish, so the steps below give each label in Spanish, with its English meaning in parentheses.
+
+## Requirements
+
+- An active Lumos user.
+- A Claude plan that lets you add connectors. On Claude Team or Enterprise, an administrator of your organization may need to enable it first.
+
+## Connect Lumos to Claude
+
+<Steps>
+<Step title="Open the connector from Lumos">
+  In Lumos, go to **Configuración → Integraciones** (Settings → Integrations). In the **Claude** row, click **Conectar** (Connect). Claude opens with the **Lumos CRM** connector and the server URL already filled in.
+
+  To add it manually instead, in Claude go to **Settings → Connectors → Add custom connector** and use this URL:
+
+  ```text
+  https://mcp.lumosai.biz/mcp
+  ```
+</Step>
+<Step title="Enter the Client ID if Claude asks for it">
+  If Claude asks for an **OAuth Client ID** (under advanced settings), copy it from **Datos de conexión** (Connection details), in the same Claude row in Lumos.
+</Step>
+<Step title="Sign in with your Lumos user">
+  Click **Add**, then **Connect**. Sign in with your Lumos user and authorize access.
+</Step>
+<Step title="Try it">
+  In a new conversation, turn on the **Lumos CRM** connector in the tools menu and ask, for example: "Which open opportunities do I have?"
+
+  After your first question, the Claude row in **Configuración → Integraciones** shows **Conectado** (Connected).
+</Step>
+</Steps>
+
+### If you work in more than one company
+
+If your user belongs to more than one company (tenant) in Lumos, Claude asks which one you want to work with. You can also tell it yourself, for example: "Work with the ACME company". Lumos remembers your choice for later conversations until you change it.
+
+## What Claude can do
+
+### Look up
+
+| To | Tools |
+| --- | --- |
+| Find an account, contact or opportunity by name | `searchCrmEntities` |
+| List, filter, count and sum records by any field, custom fields included | `findRecords`, `aggregateRecords`, `describeFields`, `resolveFieldValues` |
+| Get a summary of an account, contact or opportunity | `getEntityBrief` |
+| Analyze the pipeline: close projection, close rate, value breakdown and recent activities | `getExpectedCloseProjection`, `getCloseRateOverview`, `getOpportunityValueBreakdown`, `getOpportunityRecentActivities` |
+| Look up tasks and goals | `findTasks`, `getGoals` |
+| Look up approvals and their emails | `listApprovals`, `getApproval`, `getApprovalEmail` |
+| Get the currency, period dates and active company | `getTenantContext`, `listMyTenants` |
+| Know which fields are required and how many changes are left | `describeWriteFields`, `getWriteLimits` |
+
+### Create and edit
+
+| To | Tools |
+| --- | --- |
+| Create and edit accounts | `createAccount`, `updateAccount` |
+| Create and edit contacts | `createContact`, `updateContact` |
+| Create and edit opportunities, and move them between stages (including win, lose or reopen) | `createOpportunity`, `updateOpportunity`, `changeOpportunityStage` |
+| Create and edit tasks | `createTask`, `updateTask` |
+| Log a call, meeting, email or note | `logActivity` |
+| Confirm a pending change | `confirmPendingWrite` |
+| Switch the active company | `selectTenant` |
+
+The connector does not delete records or change a record's owner. Logged activities cannot be edited, just like in Lumos.
+
+## Safe changes
+
+- **Claude asks for permission** before using a tool that writes to the CRM. You can adjust that permission per tool in the connector settings in Claude.
+- **Higher-risk changes need your confirmation in the chat** before they are applied: closing or reopening an opportunity, overwriting a value that already had data, removing contacts from an opportunity, moving a contact to another account, or changing a task assigned to someone else. If you don't confirm within 10 minutes, the pending change expires.
+- **Your company's rules apply**: required fields, allowed values and stage requirements, just like in the web app.
+- **An opportunity's next step is never overwritten**: new text is added on a separate line.
+- **You can undo**: every change made with AI is kept in Lumos. Open the Copilot and, from its header, go to **Cambios hechos con IA** (Changes made with AI) to review or undo them.
+
+## Limits
+
+Through AI, each user can make:
+
+- up to 30 changes per minute;
+- up to 200 changes per hour;
+- up to 1,000 changes per day;
+- up to 25 confirmations in a single reply.
+
+Before a bulk change, Claude checks how many changes you have left and tells you if they are not enough. Lookups don't count toward these limits.
+
+## Examples
+
+- "Which open opportunities do I have closing this quarter, and what do they add up to?"
+- "Give me a summary of the ACME Peru account: opportunities, latest contacts and risks."
+- "Log today's meeting with Ana Torres from ACME about the renewal, and create a task to send her the proposal on Friday."
+- "Move the ACME Renewal 2027 opportunity to the Negotiation stage."
+- "What was my close rate last quarter compared with the team's?"
+- "Which approvals are waiting for me?"
+
+## Privacy and disconnecting
+
+- Claude accesses Lumos as your user and within your role's permissions.
+- Data returned by the connector is sent to Anthropic so Claude can answer. Lumos does not receive or store your conversations with Claude.
+- To stop using it, in Claude go to **Settings → Connectors**, open **Lumos CRM** and disconnect it.
+
+See the [Lumos privacy policy](https://lumosai.biz/politica-privacidad.html), which includes a section about this connector (in Spanish and English).
+
+## Troubleshooting
+
+<AccordionGroup>
+<Accordion title="Claude says my account has access to more than one company">
+  Tell it which company you want to work with, for example: "Work with the ACME company". Lumos remembers your choice.
+</Accordion>
+<Accordion title="Claude asks me to confirm a change">
+  This is expected for higher-risk changes. Check the summary it shows you and reply "yes" to apply it. If you don't reply within 10 minutes, the change expires and is not applied.
+</Accordion>
+<Accordion title="Claude says it can't make more changes">
+  You reached one of the limits. Ask "how many changes do I have left?" to find out when more become available.
+</Accordion>
+<Accordion title="A required field blocks creating or moving a record">
+  Your company requires that value. Claude will ask you for it; provide it and try again.
+</Accordion>
+<Accordion title="Integraciones shows «No disponible en este ambiente» (not available in this environment)">
+  The connector isn't available for your environment. Contact us so we can check it.
+</Accordion>
+</AccordionGroup>
+
+## Support
+
+Email us at [soporte@lumosai.biz](mailto:soporte@lumosai.biz).
