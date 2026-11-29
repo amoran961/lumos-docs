@@ -1,0 +1,136 @@
+---
+title: "Conector para Claude"
+description: "Conecta Lumos a Claude para consultar y actualizar tu CRM conversando."
+icon: "robot"
+---
+
+<Note>
+**English version:** [Claude connector](/claude-connector).
+</Note>
+
+Con el conector de Lumos, Claude puede consultar tus cuentas, contactos, oportunidades, tareas, actividades, aprobaciones y metas, y crear o actualizar registros cuando se lo pides. Funciona en claude.ai, en Claude Desktop y en la app móvil.
+
+Claude trabaja con tu usuario de Lumos: solo ve lo que tú puedes ver en Lumos y solo puede hacer los cambios que tu rol te permite.
+
+## Requisitos
+
+- Un usuario activo en Lumos.
+- Un plan de Claude que permita agregar conectores. En Claude Team o Enterprise, puede que un administrador de tu organización tenga que habilitarlo antes.
+
+## Conecta Lumos a Claude
+
+<Steps>
+<Step title="Abre el conector desde Lumos">
+  En Lumos, ve a **Configuración → Integraciones**. En la fila **Claude**, haz clic en **Conectar**. Se abre Claude con el conector **Lumos CRM** y la URL del servidor ya completados.
+
+  Si prefieres agregarlo a mano, en Claude ve a **Configuración → Conectores → Agregar conector personalizado** y usa esta URL:
+
+  ```text
+  https://mcp.lumosai.biz/mcp
+  ```
+</Step>
+<Step title="Completa el Client ID si Claude lo pide">
+  Si Claude te pide un **OAuth Client ID** (en las opciones avanzadas), cópialo desde **Datos de conexión**, en la misma fila de Claude en Lumos.
+</Step>
+<Step title="Inicia sesión con tu usuario de Lumos">
+  Haz clic en **Agregar** y luego en **Conectar**. Inicia sesión con tu usuario de Lumos y autoriza el acceso.
+</Step>
+<Step title="Pruébalo">
+  En una conversación nueva, activa el conector **Lumos CRM** en el menú de herramientas y pregunta, por ejemplo: «¿Qué oportunidades tengo abiertas?».
+
+  Después de tu primera consulta, la fila de Claude en **Configuración → Integraciones** aparece como **Conectado**.
+</Step>
+</Steps>
+
+### Si trabajas en más de una empresa
+
+Si tu usuario pertenece a más de una empresa (tenant) en Lumos, Claude te preguntará con cuál quieres trabajar. También puedes indicárselo tú, por ejemplo: «Trabaja con la empresa ACME». Lumos recuerda tu elección para las siguientes conversaciones hasta que la cambies.
+
+## Qué puede hacer Claude
+
+### Consultar
+
+| Para | Herramientas |
+| --- | --- |
+| Buscar una cuenta, un contacto o una oportunidad por nombre | `searchCrmEntities` |
+| Listar, filtrar, contar y sumar registros por cualquier campo, incluidos los personalizados | `findRecords`, `aggregateRecords`, `describeFields`, `resolveFieldValues` |
+| Ver el resumen de una cuenta, un contacto o una oportunidad | `getEntityBrief` |
+| Analizar el pipeline: proyección de cierre, tasa de cierre, desglose de valor y últimas actividades | `getExpectedCloseProjection`, `getCloseRateOverview`, `getOpportunityValueBreakdown`, `getOpportunityRecentActivities` |
+| Consultar tareas y metas | `findTasks`, `getGoals` |
+| Consultar aprobaciones y sus correos | `listApprovals`, `getApproval`, `getApprovalEmail` |
+| Saber la moneda, las fechas del periodo y la empresa activa | `getTenantContext`, `listMyTenants` |
+| Saber qué campos son obligatorios y cuántos cambios quedan | `describeWriteFields`, `getWriteLimits` |
+
+### Crear y editar
+
+| Para | Herramientas |
+| --- | --- |
+| Crear y editar cuentas | `createAccount`, `updateAccount` |
+| Crear y editar contactos | `createContact`, `updateContact` |
+| Crear y editar oportunidades, y cambiarlas de etapa (también ganar, perder o reabrir) | `createOpportunity`, `updateOpportunity`, `changeOpportunityStage` |
+| Crear y editar tareas | `createTask`, `updateTask` |
+| Registrar una llamada, reunión, correo o nota | `logActivity` |
+| Confirmar un cambio que quedó pendiente | `confirmPendingWrite` |
+| Cambiar la empresa activa | `selectTenant` |
+
+El conector no elimina registros ni cambia el dueño de un registro. Las actividades registradas no se pueden editar, igual que en Lumos.
+
+## Cambios seguros
+
+- **Claude te pide permiso** antes de usar una herramienta que escribe en el CRM. Puedes ajustar ese permiso por herramienta en la configuración del conector en Claude.
+- **Los cambios de mayor riesgo requieren tu confirmación en el chat** antes de aplicarse: cerrar o reabrir una oportunidad, sobrescribir un dato que ya tenía valor, quitar contactos de una oportunidad, mover un contacto a otra cuenta o modificar una tarea asignada a otra persona. Si no confirmas en 10 minutos, el cambio pendiente vence.
+- **Se aplican las reglas de tu empresa**: campos obligatorios, valores permitidos y condicionantes de cada etapa, igual que en la web.
+- **El próximo paso de una oportunidad nunca se sobrescribe**: lo nuevo se agrega en una línea aparte.
+- **Puedes deshacer**: todos los cambios hechos con IA quedan en Lumos. Abre el Copiloto y, desde su encabezado, entra a **Cambios hechos con IA** para revisarlos o deshacerlos.
+
+## Límites
+
+Cada usuario puede hacer, mediante IA:
+
+- hasta 30 cambios por minuto;
+- hasta 200 cambios por hora;
+- hasta 1.000 cambios por día;
+- hasta 25 confirmaciones en una sola respuesta.
+
+Antes de un cambio masivo, Claude revisa cuántos cambios te quedan y te avisa si no alcanzan. Las consultas no cuentan para estos límites.
+
+## Ejemplos
+
+- «¿Qué oportunidades abiertas tengo con cierre este trimestre y cuánto suman?»
+- «Dame un resumen de la cuenta ACME Perú: oportunidades, últimos contactos y riesgos.»
+- «Registra la reunión de hoy con Ana Torres de ACME sobre la renovación y crea una tarea para enviarle la propuesta el viernes.»
+- «Pasa la oportunidad Renovación ACME 2027 a la etapa Negociación.»
+- «¿Cuál fue mi tasa de cierre el último trimestre comparada con la del equipo?»
+- «¿Qué aprobaciones tengo pendientes?»
+
+## Privacidad y desconexión
+
+- Claude accede a Lumos con tu usuario y dentro de los permisos de tu rol.
+- Los datos que devuelve el conector se envían a Anthropic para que Claude pueda responder. Lumos no recibe ni guarda tus conversaciones con Claude.
+- Para dejar de usarlo, en Claude ve a **Configuración → Conectores**, abre **Lumos CRM** y desconéctalo.
+
+Consulta la [política de privacidad de Lumos](https://lumosai.biz/politica-privacidad.html), que incluye un apartado sobre este conector.
+
+## Problemas frecuentes
+
+<AccordionGroup>
+<Accordion title="Claude dice que mi cuenta tiene acceso a más de una empresa">
+  Dile con qué empresa quieres trabajar, por ejemplo: «Trabaja con la empresa ACME». Lumos recuerda tu elección.
+</Accordion>
+<Accordion title="Claude me pide confirmar un cambio">
+  Es lo esperado en los cambios de mayor riesgo. Revisa el resumen que te muestra y responde «sí» para aplicarlo. Si no respondes en 10 minutos, el cambio vence y no se aplica.
+</Accordion>
+<Accordion title="Claude dice que no puede hacer más cambios">
+  Llegaste a uno de los límites. Pregúntale «¿cuántos cambios me quedan?» para saber cuándo se libera más cupo.
+</Accordion>
+<Accordion title="Un campo obligatorio impide crear o mover un registro">
+  Tu empresa exige ese dato. Claude te lo pedirá; dáselo y vuelve a intentarlo.
+</Accordion>
+<Accordion title="En Integraciones aparece «No disponible en este ambiente»">
+  El conector no está disponible para tu entorno. Escríbenos para revisarlo.
+</Accordion>
+</AccordionGroup>
+
+## Soporte
+
+Escríbenos a [paulo@lumosai.biz](mailto:paulo@lumosai.biz).
